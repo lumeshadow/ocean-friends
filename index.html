@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b4f6c" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Ocean Friends" />
+    <meta name="description" content="Ocean Friends — a cosy 3D Arctic seal adventure." />
+    <link rel="icon" type="image/png" href="/ocean-friends/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="/ocean-friends/icons/apple-touch-icon.png" />
+    <title>Ocean Friends</title>
+    <script type="module" crossorigin src="/ocean-friends/assets/index-DBNp1EJR.js"></script>
+    <link rel="stylesheet" crossorigin href="/ocean-friends/assets/index-CDd0LBvo.css">
+  <link rel="manifest" href="/ocean-friends/manifest.webmanifest"></head>
+  <body>
+    <div id="app">
+      <canvas id="scene"></canvas>
+      <div id="underwater-tint"></div>
+
+      <!-- Loading -->
+      <section id="loading" class="screen">
+        <div class="waves"><div class="wave w1"></div><div class="wave w2"></div><div class="wave w3"></div></div>
+        <div class="bubbles-bg"></div>
+        <div class="loader">
+          <svg viewBox="0 0 120 120" class="ring">
+            <circle cx="60" cy="60" r="50" class="ring-bg" />
+            <circle cx="60" cy="60" r="50" class="ring-fg" id="load-ring" />
+          </svg>
+          <div class="load-pct" id="load-pct">0%</div>
+        </div>
+        <p class="load-msg" id="load-msg">Warming up the ocean…</p>
+      </section>
+
+      <!-- Title -->
+      <section id="title" class="screen hidden">
+        <h1 class="logo">Ocean<br /><span>Friends</span></h1>
+        <h2 class="players-title" id="players-title">Who's playing?</h2>
+        <div class="players" id="players"></div>
+        <p class="title-note" id="title-note"></p>
+      </section>
+
+      <!-- Seal creator -->
+      <section id="creator" class="panel-screen hidden">
+        <div class="creator-panel">
+          <h2 id="creator-title">Make your seal</h2>
+          <label class="field" id="field-name">Name
+            <input id="seal-name" maxlength="14" autocomplete="off" placeholder="Your seal's name" />
+          </label>
+          <div class="field">Seal type<div class="chips" id="type-chips"></div></div>
+          <div class="field">Colour<div class="swatches" id="body-swatches"></div></div>
+          <div class="field">Eyes<div class="swatches" id="eye-swatches"></div></div>
+          <div class="field">Eyebrows<div class="chips" id="brow-chips"></div></div>
+          <div class="field">Face<div class="chips" id="face-chips"></div></div>
+          <div class="field">Outfit<div class="chips" id="outfit-chips"></div></div>
+          <div class="field" id="field-tag">Flipper tag
+            <div class="tag-row">
+              <button id="tag-minus" class="round" aria-label="Lower tag number">−</button>
+              <input id="tag-num" inputmode="numeric" maxlength="3" />
+              <button id="tag-plus" class="round" aria-label="Higher tag number">+</button>
+              <button id="tag-random" class="small">Random</button>
+            </div>
+            <div class="tag-error" id="tag-error"></div>
+          </div>
+          <button id="btn-start" class="big">Start Adventure</button>
+          <p class="hint-small">Drag to spin your seal</p>
+        </div>
+      </section>
+
+      <!-- HUD -->
+      <section id="hud" class="hidden">
+        <div class="hud-top">
+          <div class="quest-card" id="quest-card">
+            <div class="quest-title" id="quest-title"></div>
+            <div class="quest-obj" id="quest-obj"></div>
+            <div class="quest-bar"><div id="quest-bar-fill"></div></div>
+          </div>
+          <div class="compass" id="compass"><div class="compass-arrow">▲</div></div>
+          <div class="hud-right">
+            <div class="chip" id="chip-shells" title="Shells">🐚 <span id="shell-count">0</span></div>
+            <div class="chip" id="chip-fish" title="Fish">🐟 <span id="fish-count">0</span></div>
+            <div class="chip" id="chip-time" title="Time of day"><span id="time-icon">☀️</span> <span id="time-label">Morning</span></div>
+            <button class="icon-btn" id="btn-pause" aria-label="Pause">❚❚</button>
+          </div>
+        </div>
+        <button id="btn-tag" class="tag-btn" aria-label="Tap your yellow tag for a hint from Mama">
+          <span class="tag-hole"></span><span id="tag-label">000</span>
+        </button>
+        <div class="offline-badge hidden" id="offline-badge">✓ Ready offline</div>
+        <div id="joy-base"><div id="joy-knob"></div></div>
+        <div class="joy-hint" id="joy-hint">Drag here<br />to move</div>
+        <div class="actions">
+          <button id="btn-action" class="action-btn hidden">Talk</button>
+          <div class="swim-btns hidden" id="swim-btns">
+            <button id="btn-up" class="swim-btn" aria-label="Swim up">⬆<small>Up</small></button>
+            <button id="btn-dive" class="swim-btn" aria-label="Dive">⬇<small>Dive</small></button>
+          </div>
+        </div>
+        <div id="npc-label" class="npc-label hidden"></div>
+        <div id="dialogue" class="dialogue hidden">
+          <div class="speaker" id="dlg-speaker"></div>
+          <div class="dlg-text" id="dlg-text"></div>
+          <div class="dlg-next">tap ▸</div>
+        </div>
+        <div id="toast" class="toast hidden"></div>
+      </section>
+
+      <!-- Pause -->
+      <section id="pause" class="panel-screen hidden">
+        <div class="pause-panel">
+          <h2>Paused</h2>
+          <button id="btn-resume" class="big">Keep Playing</button>
+          <div class="pause-row">
+            <button id="btn-wardrobe" class="small">🎀 My Seal</button>
+            <button id="btn-friends" class="small">💛 Friends</button>
+            <button id="btn-treasures" class="small">🎒 Treasures</button>
+            <button id="btn-animals" class="small">🐾 Animals</button>
+            <button id="btn-rules" class="small">📜 Ocean rules</button>
+          </div>
+          <div class="settings">
+            <label>Music <input type="range" min="0" max="1" step="0.05" id="vol-music" /></label>
+            <label>Ocean sounds <input type="range" min="0" max="1" step="0.05" id="vol-ambient" /></label>
+            <label>Animal voices <input type="range" min="0" max="1" step="0.05" id="vol-animals" /></label>
+            <label>Effects <input type="range" min="0" max="1" step="0.05" id="vol-sfx" /></label>
+            <label>Graphics
+              <select id="quality"><option value="high">Pretty</option><option value="low">Fast</option></select>
+            </label>
+          </div>
+          <div class="pause-row">
+            <button id="btn-export" class="small">Save to file</button>
+            <button id="btn-import" class="small">Load from file</button>
+            <input type="file" id="import-file" accept=".json,application/json" hidden />
+          </div>
+          <div class="pause-row">
+            <button id="btn-help" class="small">How to play</button>
+            <button id="btn-switch" class="small">👋 Switch player</button>
+          </div>
+          <p class="status-line" id="status-line"></p>
+        </div>
+      </section>
+
+      <section id="friends" class="panel-screen hidden">
+        <div class="pause-panel">
+          <h2>Seal friends</h2>
+          <ul class="friend-list" id="friend-list"></ul>
+          <button id="btn-friends-close" class="big">OK</button>
+        </div>
+      </section>
+
+      <section id="treasures" class="panel-screen hidden">
+        <div class="pause-panel">
+          <h2>My treasures</h2>
+          <div class="grow-card" id="grow-card"></div>
+          <ul class="treasure-list" id="treasure-list"></ul>
+          <button id="btn-treasures-close" class="big">OK</button>
+        </div>
+      </section>
+
+      <section id="animals" class="panel-screen hidden">
+        <div class="pause-panel">
+          <h2>Animal adventures</h2>
+          <div class="animal-list" id="animal-list"></div>
+          <button id="btn-animals-close" class="big">OK</button>
+        </div>
+      </section>
+
+      <section id="rules" class="rules-screen hidden"></section>
+
+      <section id="cutscene" class="cutscene hidden"><p id="cutscene-text"></p><span class="cutscene-tap">tap ▸</span></section>
+
+      <section id="name-prompt" class="panel-screen hidden">
+        <div class="pause-panel">
+          <h2 id="name-title">What's your friend's name?</h2>
+          <input id="name-input" class="name-input" maxlength="16" autocomplete="off" />
+          <button id="name-ok" class="big">OK</button>
+        </div>
+      </section>
+
+      <section id="help" class="panel-screen hidden">
+        <div class="pause-panel help">
+          <h2>How to play</h2>
+          <ul>
+            <li><b>Move:</b> drag on the left of the screen, or W A S D / arrow keys.</li>
+            <li><b>Look around:</b> drag on the right of the screen, or drag with the mouse. Pinch or scroll to zoom.</li>
+            <li><b>Talk / Catch / Give:</b> the big round button, or E.</li>
+            <li><b>Dive:</b> hold Dive, or Space. <b>Swim up:</b> hold Up, or Q / Shift. Let go and you float up gently.</li>
+            <li><b>Need help?</b> Tap your yellow tag (or press H) to hear Mama.</li>
+            <li><b>Pause:</b> the ❚❚ button or Escape.</li>
+          </ul>
+          <p>The game saves by itself. To keep your seal safe, use “Save to file” now and then.</p>
+          <button id="btn-help-close" class="big">OK</button>
+        </div>
+      </section>
+
+      <section id="confirm" class="panel-screen hidden">
+        <div class="pause-panel">
+          <h2 id="confirm-title">Are you sure?</h2>
+          <p id="confirm-text"></p>
+          <div class="pause-row">
+            <button id="confirm-no" class="big">No</button>
+            <button id="confirm-yes" class="big danger">Yes</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="update-bar" class="update-bar hidden">
+        A new version of Ocean Friends is ready. <button id="btn-update" class="small">Update</button>
+      </section>
+
+      <section id="gl-lost" class="screen hidden">
+        <p>The ocean went to sleep for a moment.</p>
+        <button class="big" onclick="location.reload()">Wake it up</button>
+      </section>
+    </div>
+  </body>
+</html>
